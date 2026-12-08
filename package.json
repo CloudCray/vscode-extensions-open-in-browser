@@ -134,7 +134,7 @@
                     "group": "open-in-browser"
                 },
                 {
-                    "when": "resourceScheme == file && explorerResourceIsFolder != true",
+                    "when": "resourceScheme == file && explorerResourceIsFolder != true || resourceScheme == vscode-remote && remoteName == wsl && explorerResourceIsFolder != true",
                     "command": "extension.openInDefaultBrowser",
                     "group": "open-in-browser"
                 },
@@ -151,7 +151,7 @@
                     "group": "open-in-browser"
                 },
                 {
-                    "when": "resourceScheme == file && explorerResourceIsFolder != true",
+                    "when": "resourceScheme == file && explorerResourceIsFolder != true || resourceScheme == vscode-remote && remoteName == wsl && explorerResourceIsFolder != true",
                     "command": "extension.openInDefaultBrowser",
                     "group": "open-in-browser"
                 },
@@ -168,7 +168,7 @@
                     "group": "open-in-browser"
                 },
                 {
-                    "when": "resourceScheme == file && explorerResourceIsFolder != true",
+                    "when": "resourceScheme == file && explorerResourceIsFolder != true || resourceScheme == vscode-remote && remoteName == wsl && explorerResourceIsFolder != true",
                     "command": "extension.openInDefaultBrowser",
                     "group": "open-in-browser"
                 },

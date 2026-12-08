@@ -1,6 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const platform = process.platform;
+const wsl_1 = require("./wsl");
+const wsl = (0, wsl_1.isWsl)(process.platform, process.env);
+// Under WSL the browsers are the ones installed on the Windows host.
+const platform = wsl ? 'win32' : process.platform;
 const chromeItem = {
     description: "Windows, Mac, Linux",
     detail: "A fast, secure, and free web browser built for the modern web",
@@ -77,19 +80,22 @@ const braveItem = {
     acceptName: ['brave', 'brave browser', 'brave-browser']
 };
 const browsers = [chromeItem, firefoxItem, operaItem, braveItem];
-if (process.platform === 'win32') {
-    browsers.push(canaryItem);
+if (platform === 'win32') {
+    // Canary is located through %LOCALAPPDATA%, which WSL does not expose.
+    if (!wsl) {
+        browsers.push(canaryItem);
+    }
     browsers.push(ieItem);
     browsers.push(edgeItem);
 }
-else if (process.platform === 'darwin') {
+else if (platform === 'darwin') {
     browsers.push(canaryItem);
     browsers.push(safariItem);
     browsers.push(chromiumItem);
     browsers.push(firefoxDeveloperItem);
     browsers.push(edgeItem);
 }
-else if (process.platform === 'linux') {
+else if (platform === 'linux') {
     browsers.push(chromiumItem);
     browsers.push(edgeItem);
 }

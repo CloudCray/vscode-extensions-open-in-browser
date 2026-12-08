@@ -33,7 +33,7 @@ These commands are available in the Command Palette. Shortcuts and Command Palet
 
 Commands appear in the Explorer, editor, and editor-tab context menus:
 
-- **Open In Default Browser** is available for local files of any type. Its menu entry excludes folders, unsaved documents, and remote resources.
+- **Open In Default Browser** is available for local files of any type. Its menu entry excludes folders, unsaved documents, and remote resources other than WSL files.
 - **Open In Other Browsers** appears for resources whose language mode is HTML.
 - **Open in Browser - Serve Mode** appears for saved files in trusted workspaces, including remote workspaces such as WSL, SSH, and Dev Containers, where VS Code forwards the port to your local browser.
 
@@ -64,6 +64,12 @@ Configure the root and port in your settings if needed:
 `serve.root` also accepts `${fileDirname}`, either variable followed by a subdirectory, or an absolute directory path. The selected file must be inside that root. Port `0` always chooses a free port. Changing these settings does not reconfigure an already running server; stop it and open the file again. The server listens only on `127.0.0.1`. It can serve allowed static files under its root, including files other than the selected page; hidden files, backend scripts, and symlinks outside the root are blocked.
 
 **Serve Mode is a lightweight static server, not a general development or production server.** It does not run PHP or other backend code or provide live reload. In a remote workspace the server runs on the remote host and is reached through VS Code port forwarding, so it stops being reachable when that session ends. Do not try to use it for complex services. If you need backend processing, advanced routing, build pipelines, or other special behavior, use a dedicated development-server extension or software instead.
+
+## WSL
+
+In a WSL window, **Open In Default Browser** and **Open In Other Browsers** open the file on the Windows host. `/home/me/report.html` in the `Ubuntu` distribution opens as `file://wsl.localhost/Ubuntu/home/me/report.html`, and files under `/mnt/c` open with their normal `C:` path. No server is started.
+
+The extension must be installed in WSL, and [Windows interop](https://learn.microsoft.com/windows/wsl/filesystems) must be enabled (the default). Absolute browser paths can be written as `C:\\...\\browser.exe` or `/mnt/c/.../browser.exe`; Linux browsers installed inside WSL are not supported. Set `open-in-browser.customBrowsers` in the **Remote [WSL]** settings. Use Serve Mode if a page needs HTTP.
 
 ## Configuration
 
@@ -110,6 +116,7 @@ Platform notes:
 
 - **Linux Chrome:** the usual mapping is `google-chrome`. Set the value to `google-chrome-stable` if that is your installed command, as on some Arch/Manjaro installations.
 - **Linux Chromium:** choose `chromium` or `chromium-browser` to match your installed command. The picker uses `chromium`; the alternate command can be selected through the default-browser setting.
+- **WSL:** browsers run on the Windows host, so the Windows mappings apply. Canary has no built-in mapping in WSL; add it as a custom browser by path.
 - **Windows Canary:** the mapping uses `%LOCALAPPDATA%\Google\Chrome SxS\Application\chrome.exe`. Canary is not offered on Linux.
 - **Legacy browsers:** a mapping does not make a browser available on operating systems that no longer provide it.
 - **Microsoft Edge:** `edge` maps to `msedge` on Windows, `Microsoft Edge` on macOS, and `microsoft-edge` on Linux.
@@ -277,7 +284,7 @@ Remove private information from paths and logs before sharing them.
 
 - **Direct open and lightweight Serve Mode.** Direct-open commands use file paths. Serve Mode provides localhost HTTP for static files; it does not map files to an existing development server, provide live reload, or run backend code. Use a dedicated server for more complex needs.
 - **Saved content only.** Unsaved-document preview is not supported; save edits before opening the file.
-- **Serve Mode in remote workspaces.** Serve Mode runs on the workspace host and relies on VS Code port forwarding to reach the local browser. Direct-open commands still do not make remote files accessible to a local browser; use Serve Mode for those pages.
+- **Serve Mode in remote workspaces.** Serve Mode runs on the workspace host and relies on VS Code port forwarding to reach the local browser. Except in WSL, direct-open commands do not make remote files accessible to a local browser; use Serve Mode for those pages.
 - **Verification is platform-specific.** Automated tests cover mappings, parameters, and menu declarations; a macOS test application exercises LaunchServices. Windows/Linux browser launches, VS Code menu behavior, and Insiders installation still need desktop validation. The reported Ubuntu 24.04 default-browser failure has not been confirmed fixed.
 
 ## How launching works
@@ -285,6 +292,7 @@ Remove private information from paths and logs before sharing them.
 | Platform | Launch mechanism |
 | --- | --- |
 | Windows | Windows PowerShell `Start-Process`, with literal paths and individually quoted arguments. Explicitly selected browsers receive an encoded file URI. |
+| WSL | `wslpath` converts the file path, then Windows PowerShell starts the selected browser with a file URI, or `explorer.exe` for the system default application. |
 | macOS | `/usr/bin/open` for application names and `.app` paths, without waiting for the browser to exit. Absolute executable paths are launched directly. |
 | Linux | `opn`, using the selected browser command or its bundled `xdg-open` script for the system default application. |
 

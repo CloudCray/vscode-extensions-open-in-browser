@@ -1,10 +1,13 @@
 import { QuickPickItem } from "vscode";
+import { isWsl } from './wsl';
 
 interface PickItem extends QuickPickItem {
   [propName: string]: any;
 }
 
-const platform = process.platform;
+const wsl = isWsl(process.platform, process.env);
+// Under WSL the browsers are the ones installed on the Windows host.
+const platform = wsl ? 'win32' : process.platform;
 
 const chromeItem: PickItem = {
   description: "Windows, Mac, Linux",
@@ -92,17 +95,20 @@ const braveItem: PickItem = {
 
 const browsers = [chromeItem, firefoxItem, operaItem, braveItem];
 
-if (process.platform === 'win32') {
-  browsers.push(canaryItem);
+if (platform === 'win32') {
+  // Canary is located through %LOCALAPPDATA%, which WSL does not expose.
+  if (!wsl) {
+    browsers.push(canaryItem);
+  }
   browsers.push(ieItem);
   browsers.push(edgeItem);
-} else if (process.platform === 'darwin') {
+} else if (platform === 'darwin') {
   browsers.push(canaryItem);
   browsers.push(safariItem);
   browsers.push(chromiumItem);
   browsers.push(firefoxDeveloperItem);
   browsers.push(edgeItem);
-} else if (process.platform === 'linux') {
+} else if (platform === 'linux') {
   browsers.push(chromiumItem);
   browsers.push(edgeItem);
 }

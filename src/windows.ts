@@ -6,12 +6,12 @@ const quoteArgument = (value: string): string =>
   '"' + value.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/g, '$1$1') + '"';
 const literal = (value: string): string => "'" + value.replace(/'/g, "''") + "'";
 
-export const openWindows = (target: string, browser: string, args: string[] = []): Promise<void> => {
+export const openWindows = (target: string, browser: string, args: string[] = [], powershell?: string): Promise<void> => {
   let script = "$ErrorActionPreference = 'Stop'; Start-Process -FilePath " + literal(browser || target);
   if (browser) {
     script += ' -ArgumentList ' + literal(args.concat(target).map(quoteArgument).join(' '));
   }
-  const executable = (process.env.SystemRoot || 'C:\\Windows') +
+  const executable = powershell || (process.env.SystemRoot || 'C:\\Windows') +
     '\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
   return new Promise<void>((resolve, reject) => {
     const child = spawn(executable, ['-NoLogo', '-NoProfile', '-NonInteractive',
