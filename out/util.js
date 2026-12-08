@@ -88,7 +88,9 @@ const open = (path, browser = '') => {
             child.once('close', code => code === 0 ? resolve()
                 : reject(new Error(`open exited with code ${code}`)));
         })
-        : (process.platform === 'win32' ? (0, windows_1.openWindows)(browser ? vscode.Uri.file(path).toString() : path, browser, appArgs)
+        : (process.platform === 'win32'
+            // Start-Process cannot reliably resolve file associations on the WSL share.
+            ? (0, windows_1.openWindows)(browser ? vscode.Uri.file(path).toString() : path, browser || ((0, wsl_1.isWslShare)(path) ? 'explorer.exe' : ''), appArgs)
             : wsl ? (0, wsl_1.openFromWsl)(path, browser, appArgs)
                 : opn(path, { app: browser ? [browser, ...appArgs] : undefined }));
     return launch.catch(error => {

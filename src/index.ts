@@ -1,5 +1,6 @@
 import { open, defaultBrowser, standardizedBrowserName, browserItems } from './util';
 import * as vscode from 'vscode';
+import { resourcePath } from './wsl';
 
 function currentPageUri () {
   return vscode.window.activeTextEditor
@@ -16,10 +17,10 @@ function currentPageUri () {
 export const openDefault = (path: any): void => {
   let uri;
   if (path) {
-    uri = path.fsPath;
+    uri = resourcePath(path, process.platform);
   } else {
     const _path = currentPageUri();
-    uri = _path && _path.fsPath;
+    uri = _path && resourcePath(_path, process.platform);
   }
   const browser = standardizedBrowserName(defaultBrowser());
   open(uri, browser);
@@ -37,10 +38,10 @@ export const openBySpecify = (path: any): void => {
     }
     let uri;
     if (path) {
-      uri = path.fsPath;
+      uri = resourcePath(path, process.platform);
     } else {
       const _path = currentPageUri();
-      uri = _path && _path.fsPath;
+      uri = _path && resourcePath(_path, process.platform);
     }
     open(uri, item.standardName);
   });

@@ -69,7 +69,9 @@ Configure the root and port in your settings if needed:
 
 In a WSL window, **Open In Default Browser** and **Open In Other Browsers** open the file on the Windows host. `/home/me/report.html` in the `Ubuntu` distribution opens as `file://wsl.localhost/Ubuntu/home/me/report.html`, and files under `/mnt/c` open with their normal `C:` path. No server is started.
 
-The extension must be installed in WSL, and [Windows interop](https://learn.microsoft.com/windows/wsl/filesystems) must be enabled (the default). Absolute browser paths can be written as `C:\\...\\browser.exe` or `/mnt/c/.../browser.exe`; Linux browsers installed inside WSL are not supported. Set `open-in-browser.customBrowsers` in the **Remote [WSL]** settings. Use Serve Mode if a page needs HTTP.
+VS Code runs this extension on the Windows side of a WSL window, so install it in Windows, not in WSL. Your Windows user settings and browser paths apply. Windows drives are recognized at the default `/mnt/<drive>` mount point. Linux browsers installed inside WSL are not supported. Use Serve Mode if a page needs HTTP.
+
+If you force the extension to run inside WSL with `remote.extensionKind`, it still opens files in Windows browsers. This requires [Windows interop](https://learn.microsoft.com/windows/wsl/filesystems), and `open-in-browser.customBrowsers` is then read from the **Remote [WSL]** settings.
 
 ## Configuration
 
@@ -116,7 +118,7 @@ Platform notes:
 
 - **Linux Chrome:** the usual mapping is `google-chrome`. Set the value to `google-chrome-stable` if that is your installed command, as on some Arch/Manjaro installations.
 - **Linux Chromium:** choose `chromium` or `chromium-browser` to match your installed command. The picker uses `chromium`; the alternate command can be selected through the default-browser setting.
-- **WSL:** browsers run on the Windows host, so the Windows mappings apply. Canary has no built-in mapping in WSL; add it as a custom browser by path.
+- **WSL:** browsers run on the Windows host, so the Windows mappings apply. Canary has no built-in mapping if you force the extension to run inside WSL; add it as a custom browser by path.
 - **Windows Canary:** the mapping uses `%LOCALAPPDATA%\Google\Chrome SxS\Application\chrome.exe`. Canary is not offered on Linux.
 - **Legacy browsers:** a mapping does not make a browser available on operating systems that no longer provide it.
 - **Microsoft Edge:** `edge` maps to `msedge` on Windows, `Microsoft Edge` on macOS, and `microsoft-edge` on Linux.
@@ -292,7 +294,7 @@ Remove private information from paths and logs before sharing them.
 | Platform | Launch mechanism |
 | --- | --- |
 | Windows | Windows PowerShell `Start-Process`, with literal paths and individually quoted arguments. Explicitly selected browsers receive an encoded file URI. |
-| WSL | `wslpath` converts the file path, then Windows PowerShell starts the selected browser with a file URI, or `explorer.exe` for the system default application. |
+| WSL | The path is converted to its Windows form, then Windows PowerShell starts the selected browser with a file URI, or `explorer.exe` for the system default application. |
 | macOS | `/usr/bin/open` for application names and `.app` paths, without waiting for the browser to exit. Absolute executable paths are launched directly. |
 | Linux | `opn`, using the selected browser command or its bundled `xdg-open` script for the system default application. |
 

@@ -2,7 +2,7 @@ import Config from './config';
 import * as vscode from 'vscode';
 import { spawn } from 'child_process';
 import { openWindows } from './windows';
-import { isWsl, openFromWsl } from './wsl';
+import { isWsl, isWslShare, openFromWsl } from './wsl';
 import { win32, posix } from 'path';
 
 const opn = require('opn');
@@ -96,7 +96,10 @@ export const open = (path: string, browser: string = '') => {
         child.once('close', code => code === 0 ? resolve()
           : reject(new Error(`open exited with code ${code}`)));
       })
-    : (process.platform === 'win32' ? openWindows(browser ? vscode.Uri.file(path).toString() : path, browser, appArgs)
+    : (process.platform === 'win32'
+      // Start-Process cannot reliably resolve file associations on the WSL share.
+      ? openWindows(browser ? vscode.Uri.file(path).toString() : path,
+        browser || (isWslShare(path) ? 'explorer.exe' : ''), appArgs)
       : wsl ? openFromWsl(path, browser, appArgs)
       : opn(path, { app: browser ? [browser, ...appArgs] : undefined }));
   return launch.catch(error => {

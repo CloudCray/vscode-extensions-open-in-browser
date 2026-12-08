@@ -9,7 +9,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.openFromWsl = exports.windowsFileUrl = exports.isWsl = void 0;
+exports.openFromWsl = exports.isWslShare = exports.resourcePath = exports.windowsFileUrl = exports.isWsl = void 0;
 const child_process_1 = require("child_process");
 const fs_1 = require("fs");
 const windows_1 = require("./windows");
@@ -36,6 +36,24 @@ const windowsFileUrl = (value) => {
     return (unc ? 'file://' : 'file:///') + [head, ...rest.map(encodeURIComponent)].join('/');
 };
 exports.windowsFileUrl = windowsFileUrl;
+/**
+ * VS Code runs this extension on the Windows side of a WSL window by default
+ * (product.json pins it to "ui"), where files are vscode-remote://wsl+<distro>/...
+ * resources and fsPath is not a usable Windows path.
+ */
+const resourcePath = (uri, platform) => {
+    const distro = platform === 'win32' && uri.scheme === 'vscode-remote' && /^wsl\+(.+)$/i.exec(uri.authority);
+    if (!distro) {
+        return uri.fsPath;
+    }
+    // Windows drives are not reachable through the \\wsl.localhost share.
+    const drive = /^\/mnt\/([a-z])\/(.*)$/.exec(uri.path);
+    return (drive ? `${drive[1].toUpperCase()}:/${drive[2]}` : `//wsl.localhost/${distro[1]}${uri.path}`)
+        .replace(/\//g, '\\');
+};
+exports.resourcePath = resourcePath;
+const isWslShare = (path) => /^\\\\wsl(\.localhost|\$)\\/i.test(path);
+exports.isWslShare = isWslShare;
 /** Open a file that lives in WSL with an application on the Windows host. */
 const openFromWsl = (path_1, browser_1, ...args_1) => __awaiter(void 0, [path_1, browser_1, ...args_1], void 0, function* (path, browser, args = []) {
     // Explorer reports no launch errors and opens a folder window for a missing file.

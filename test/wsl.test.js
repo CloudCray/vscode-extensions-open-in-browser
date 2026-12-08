@@ -4,7 +4,38 @@ const { load } = require('./helpers');
 const env = { WSL_DISTRO_NAME: 'Ubuntu' };
 const powershell = '/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe';
 
+const windowsSide = async () => {
+  const calls = [];
+  const wsl = load('wsl', {}, 'win32');
+  const vscode = {
+    workspace: { getConfiguration: () => ({ default: '', get: (key, fallback) => fallback }) },
+    window: { showQuickPick: items => Promise.resolve(items.find(item => item.standardName === 'msedge')) },
+    Uri: { file: path => ({ toString: () => 'uri:' + path }) }
+  };
+  const util = load('util', {
+    './config': load('config', {}, 'win32'), './wsl': wsl, vscode,
+    './windows': { openWindows: (target, browser) => { calls.push([target, browser]); return Promise.resolve(); } }
+  }, 'win32');
+  const index = load('index', { './util': util, './wsl': wsl, vscode }, 'win32');
+  const remote = (authority, path) => ({ scheme: 'vscode-remote', authority, path, fsPath: path.replace(/\//g, '\\') });
+  const report = remote('wsl+Ubuntu', '/home/username/report.html');
+  const share = '\\\\wsl.localhost\\Ubuntu\\home\\username\\report.html';
+  index.openDefault(report);
+  vscode.window.activeTextEditor = { document: { uri: report } };
+  index.openDefault(undefined);
+  index.openDefault(remote('wsl+Ubuntu', '/mnt/c/Users/me/a.html'));
+  index.openDefault(remote('ssh-remote+host', '/home/a.html'));
+  index.openDefault({ scheme: 'file', authority: '', path: '/c:/a.html', fsPath: 'c:\\a.html' });
+  index.openBySpecify(report);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepStrictEqual(calls, [
+    [share, 'explorer.exe'], [share, 'explorer.exe'], ['C:\\Users\\me\\a.html', ''],
+    ['\\home\\a.html', ''], ['c:\\a.html', ''], ['uri:' + share, 'msedge']
+  ]);
+};
+
 module.exports = async () => {
+  await windowsSide();
   const calls = [];
   const errors = [];
   let failure = null;

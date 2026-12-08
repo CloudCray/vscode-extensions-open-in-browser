@@ -30,6 +30,24 @@ export const windowsFileUrl = (value: string): string => {
   return (unc ? 'file://' : 'file:///') + [head, ...rest.map(encodeURIComponent)].join('/');
 };
 
+/**
+ * VS Code runs this extension on the Windows side of a WSL window by default
+ * (product.json pins it to "ui"), where files are vscode-remote://wsl+<distro>/...
+ * resources and fsPath is not a usable Windows path.
+ */
+export const resourcePath = (uri: { scheme: string; authority: string; path: string; fsPath: string }, platform: string): string => {
+  const distro = platform === 'win32' && uri.scheme === 'vscode-remote' && /^wsl\+(.+)$/i.exec(uri.authority);
+  if (!distro) {
+    return uri.fsPath;
+  }
+  // Windows drives are not reachable through the \\wsl.localhost share.
+  const drive = /^\/mnt\/([a-z])\/(.*)$/.exec(uri.path);
+  return (drive ? `${drive[1].toUpperCase()}:/${drive[2]}` : `//wsl.localhost/${distro[1]}${uri.path}`)
+    .replace(/\//g, '\\');
+};
+
+export const isWslShare = (path: string): boolean => /^\\\\wsl(\.localhost|\$)\\/i.test(path);
+
 /** Open a file that lives in WSL with an application on the Windows host. */
 export const openFromWsl = async (path: string, browser: string, args: string[] = []): Promise<void> => {
   // Explorer reports no launch errors and opens a folder window for a missing file.
